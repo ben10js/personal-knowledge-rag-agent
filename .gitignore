@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.ipynb_checkpoints/
+
+# Virtual Env
+venv/
+env/
+.venv/
+.env
+
+# Specific Exclusions
+n8n_metacog/
+check.py
+
+# Data & Embeddings (Sensitive)
+embeddings/
+data/
+!data/sample_notes/
+!data/README.md
+
+# IDE
+.vscode/
+.idea/
