@@ -1,60 +1,43 @@
-# MetaCog-Minimal: Personal RAG Agent
+# MRW Replication: "Mobilizing the Masses"
 
-**MetaCog-Minimal** is a lightweight **Retrieval-Augmented Generation (RAG)** system designed to act as a "Second Brain" agent. It connects a personal knowledge base (e.g., Obsidian markdown keys) with an LLM to answer questions based on your own notes.
+## Overview
+This project is a computational replication of the influential study *"Mobilizing the Masses: Measuring the Effect of Radio on Political Behavior"* (Madestam et al., 2013). The goal was to translate the original Stata-based econometric analysis into a transparent, reproducible Python pipeline. It focuses on identifying the causal effect of media exposure on political participation using historical radio signal data.
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
-![Streamlit](https://img.shields.io/badge/App-Streamlit-FF4B4B)
-![LLM](https://img.shields.io/badge/LLM-Llama3_Korean-green)
+## Data
+- **Source**: Replication dataset provided by the original authors (Stata `.dta` format).
+- **Scope**: County-level voting data, demographic covariates, and radio signal strength measurements from the early 20th century.
+- **Processing**: Converted legacy `.dta` files to Pandas DataFrames, handling missing values and variable recoding to match the original specifications.
 
-## Key Features
+## Methods
+- **Data Engineering**: Built a robust ETL pipeline to merge disparate datasets (census, voting, radio) and align them geographically.
+- **Econometric Modeling**:
+  - **OLS (Ordinary Least Squares)** with high-dimensional fixed effects.
+  - **Cluster-Robust Standard Errors**: Implemented clustered variance estimation to account for spatial correlation in error terms.
+- **Libraries**: Utilized `pandas` for manipulation, `statsmodels` and `linearmodels` for advanced regression analysis.
 
-*   **Semantic Search**: Uses `sentence-transformers` and **FAISS** to retrieve relevant context from markdown notes, going beyond simple keyword matching.
-*   **Privacy-First RAG**: Designed to run with local knowledge bases. The context is injected into the LLM prompt dynamically.
-*   **Interactive UI**: Built with **Streamlit** for a chemical chat interface.
+## Results
+- **Reproduction**: Successfully replicated the key regression coefficients (Table 2 and Table 3 of the original paper) with high precision, verifying the robustness of the original findings in a modern Python environment.
+- **Visualization**: Generated distribution plots and regression result visualizations to provide intuitive insights into the causal claims.
 
-## Project Structure
+## How to run
 
-```text
-personal-knowledge-rag-agent/
-├── app.py                  # Streamlit Chat Interface
-├── src/
-│   ├── build_index.py      # Script to index markdown files (Embeddings)
-│   ├── query_system.py     # Core RAG Logic (Retrieval + Generation)
-│   └── llm.py              # LLM Wrapper
-├── data/                   # Place your Markdown notes here
-│   └── sample_notes/       # (Included) Dummy notes for demonstration
-├── embeddings/             # Stores FAISS index and metadata
-└── requirements.txt
-```
+### 1. Requirements
+- Python 3.9+
+- Jupyter Notebook
 
-## Setup & Usage
-
-### 1. Installation
+### 2. Installation
 ```bash
+git clone https://github.com/ben10js/personal-knowledge-rag-agent.git
+cd personal-knowledge-rag-agent
 pip install -r requirements.txt
 ```
 
-### 2. Build Index
-Before running the app, you must index your notes. This script reads all `.md` files in `data/`, generates embeddings, and saves the index to `embeddings/`.
+### 3. Execution
+Run the Jupyter Notebooks in order:
+1.  `01_data_processing.ipynb`: Cleans and prepares the raw data.
+2.  `02_replication_analysis.ipynb`: Runs the regression models and outputs the results.
 
-```bash
-python src/build_index.py
-```
-*Note: The repository includes sample notes in `data/sample_notes`. You can add your own notes to `data/` to test with your own data.*
-
-### 3. GPU Support (Recommended)
-For faster inference, a GPU is recommended.
-- **Windows/Linux**: `pip install bitsandbytes>=0.43.2` works on both platforms now.
-
-### 4. Run Application
-Start the Streamlit interface:
-```bash
-streamlit run app.py
-```
-
-## Technology Stack
-
-*   **LLM**: `MLP-KTLim/llama-3-Korean-Bllossom-8B` (Local 8-bit quantization)
-*   **Embeddings**: `jhgan/ko-sroberta-multitask`
-*   **Vector DB**: FAISS (Facebook AI Similarity Search)
-*   **Frontend**: Streamlit
+## What I learned
+- **Cross-Language Reproduction**: Learned the nuances of translating Stata's `reghdfe` (high-dimensional fixed effects) into Python's `linearmodels` equivalent.
+- **Econometric Precision**: Understood the critical importance of handling standard errors (clustering) correctly to avoid spurious significance in causal inference.
+- **Clean Code Architecture**: Refactored a complex "spaghetti code" analysis into a modular, step-by-step pipeline suitable for academic review.
