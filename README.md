@@ -1,29 +1,31 @@
-# MRW Replication: "Mobilizing the Masses"
+# Personal Knowledge RAG Agent (Llama-3 Local)
 
 ## Overview
-This project is a computational replication of the influential study *"Mobilizing the Masses: Measuring the Effect of Radio on Political Behavior"* (Madestam et al., 2013). The goal was to translate the original Stata-based econometric analysis into a transparent, reproducible Python pipeline. It focuses on identifying the causal effect of media exposure on political participation using historical radio signal data.
+This project is a **Local Retrieval-Augmented Generation (RAG)** system designed to query a personal knowledge base (Obsidian Markdown notes) without relying on external cloud APIs. It utilizes a quantized **Korean Llama-3 model (8B)** running locally on consumer hardware to answer questions based on private notes. The core goal was to build a secure, privacy-preserving AI assistant that "reads" personal thoughts and reflects back patterns across diaries and notes so that the user can understand values, emotions, and decisions more clearly over time.
 
 ## Data
-- **Source**: Replication dataset provided by the original authors (Stata `.dta` format).
-- **Scope**: County-level voting data, demographic covariates, and radio signal strength measurements from the early 20th century.
-- **Processing**: Converted legacy `.dta` files to Pandas DataFrames, handling missing values and variable recoding to match the original specifications.
+- **Source**: Personal Obsidian Vault (Markdown files).
+- **Processing**: Text was chunked (512 tokens) and indexed using dense vector embeddings.
 
 ## Methods
-- **Data Engineering**: Built a robust ETL pipeline to merge disparate datasets (census, voting, radio) and align them geographically.
-- **Econometric Modeling**:
-  - **OLS (Ordinary Least Squares)** with high-dimensional fixed effects.
-  - **Cluster-Robust Standard Errors**: Implemented clustered variance estimation to account for spatial correlation in error terms.
-- **Libraries**: Utilized `pandas` for manipulation, `statsmodels` and `linearmodels` for advanced regression analysis.
+- **Local LLM**: Integrated **`MLP-KTLim/llama-3-Korean-Bllossom-8B`**, optimized with **4-bit Quantization (NF4)** via `bitsandbytes` to fit within 6GB VRAM.
+- **RAG Pipeline**:
+  - **Embedding**: `jhgan/ko-sroberta-multitask` for high-quality Korean semantic vectorization.
+  - **Vector Store**: **FAISS (Facebook AI Similarity Search)** for efficient dense retrieval.
+  - **Prompt Engineering**: Custom system prompts to ground the LLM's answers strictly in the retrieved context.
+- **Infrastructure**: Built on **PyTorch** and **Hugging Face Transformers**.
 
 ## Results
-- **Reproduction**: Successfully replicated the key regression coefficients (Table 2 and Table 3 of the original paper) with high precision, verifying the robustness of the original findings in a modern Python environment.
-- **Visualization**: Generated distribution plots and regression result visualizations to provide intuitive insights into the causal claims.
+- **Privacy & Security**: All retrieval and generation run fully on local hardware, so no personal notes or journals are sent to external services.
+- **Retrieval Quality**: The `ko-sroberta` retriever reliably surfaced relevant notes even for abstract or fuzzy queries, which made it useful as a “document recommendation” or “memory search” tool.
+- **Generation Limitations**: The 4‑bit quantized Llama‑3 model sometimes produced repetitive wording and list‑like sentences in longer summaries, so it worked better for short, grounded answers than for high‑quality narrative writing.
 
 ## How to run
 
 ### 1. Requirements
-- Python 3.9+
-- Jupyter Notebook
+- Python 3.10+
+- NVIDIA GPU with 6GB+ VRAM (for 4-bit quantization)
+- CUDA Toolkit
 
 ### 2. Installation
 ```bash
@@ -32,12 +34,22 @@ cd personal-knowledge-rag-agent
 pip install -r requirements.txt
 ```
 
-### 3. Execution
-Run the Jupyter Notebooks in order:
-1.  `01_data_processing.ipynb`: Cleans and prepares the raw data.
-2.  `02_replication_analysis.ipynb`: Runs the regression models and outputs the results.
+### 3. Build Index
+Place your markdown notes in `data/`:
+```bash
+python src/build_index.py
+```
+*This chunks your documents and creates `embeddings/index.faiss`.*
+
+### 4. Run Chat
+```bash
+python app.py
+```
+*Ask questions like "What did I think about X last month?"*
 
 ## What I learned
-- **Cross-Language Reproduction**: Learned the nuances of translating Stata's `reghdfe` (high-dimensional fixed effects) into Python's `linearmodels` equivalent.
-- **Econometric Precision**: Understood the critical importance of handling standard errors (clustering) correctly to avoid spurious significance in causal inference.
-- **Clean Code Architecture**: Refactored a complex "spaghetti code" analysis into a modular, step-by-step pipeline suitable for academic review.
+- **LLM Optimization Basics**: Learned how to load and serve an 8B-parameter Korean Llama-3 model on limited GPU memory using 4-bit quantization (NF4), and understood the practical trade-offs between model size, latency, and quality.
+- **RAG Architecture**: Implemented an end-to-end RAG pipeline, from chunking Markdown-based personal notes and building a FAISS index to tuning retrieval parameters (eg: top-k value) for better answer relevance.
+- **Vector Search Practice**: Experimented with FAISS indexing options (eg: FlatL2) and gained intuition about how index settings affect retrieval speed and recall in a personal knowledge setting.
+- **RAG vs. Generation**: Learned that strong retrieval alone does not guarantee good summaries; with a small quantized model, answer grounding was decent but long‑form writing quality (style, repetition) was limited.
+
