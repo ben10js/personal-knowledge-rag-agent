@@ -3,6 +3,9 @@
 ## Overview
 This project is a **Local Retrieval-Augmented Generation (RAG)** system designed to query a personal knowledge base (Obsidian Markdown notes) without relying on external cloud APIs. It utilizes a quantized **Korean Llama-3 model (8B)** running locally on consumer hardware to answer questions based on private notes. The core goal was to build a secure, privacy-preserving AI assistant that "reads" personal thoughts and reflects back patterns across diaries and notes so that the user can understand values, emotions, and decisions more clearly over time.
 
+<img width="670" height="828" alt="image" src="https://github.com/user-attachments/assets/9e1cf8fd-47a0-4569-99f4-970abab376c6" />
+
+
 ## Data
 - **Source**: Personal Obsidian Vault (Markdown files).
 - **Processing**: Text was chunked (512 tokens) and indexed using dense vector embeddings.
